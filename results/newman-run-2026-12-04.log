@@ -1,0 +1,105 @@
+(node:8072) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+User-Age-API — Postman Test Suite
+
+❏ Auth
+↳ GET users without API key -> 401
+  GET http://localhost:3000/users/ [401 Unauthorized, 655B, 38ms]
+  ✓  Status is 401
+  ✓  Error message present
+
+↳ GET users with wrong API key -> 401
+  GET http://localhost:3000/users/ [401 Unauthorized, 655B, 5ms]
+  ✓  Status is 401
+
+❏ Create user
+↳ Create user (happy path) -> 201
+  POST http://localhost:3000/users/ [201 Created, 622B, 5ms]
+  ✓  Status is 201
+  ✓  Response echoes name and dob, has numeric id
+
+↳ Create user with future DOB -> 400
+  POST http://localhost:3000/users/ [400 Bad Request, 659B, 5ms]
+  ✓  Status is 400
+  ✓  Error says Validation failed
+
+↳ Create user with bad DOB format -> 400
+  POST http://localhost:3000/users/ [400 Bad Request, 659B, 5ms]
+  ✓  Status is 400
+  ✓  Error says Validation failed
+
+↳ Create user missing name -> 400
+  POST http://localhost:3000/users/ [400 Bad Request, 659B, 8ms]
+  ✓  Status is 400
+
+↳ Create user with malformed JSON -> 400
+  POST http://localhost:3000/users/ [400 Bad Request, 661B, 5ms]
+  ✓  Status is 400
+  ✓  Error says Invalid JSON format
+
+❏ Read user
+↳ Get created user -> 200, age computed correctly
+  GET http://localhost:3000/users/4 [200 OK, 626B, 3ms]
+  ✓  Status is 200
+  ✓  Returns the created user
+  ✓  Age is computed correctly from DOB
+
+↳ Get missing user -> 404
+  GET http://localhost:3000/users/999999 [404 Not Found, 654B, 5ms]
+  ✓  Status is 404
+  ✓  Error says User not found
+
+↳ Get user with non-numeric id -> 400
+  GET http://localhost:3000/users/abc [400 Bad Request, 657B, 3ms]
+  ✓  Status is 400
+  ✓  Error says Invalid user ID
+
+↳ List users paginated -> 200, contains created user
+  GET http://localhost:3000/users?page=1&limit=10 [200 OK, 688B, 4ms]
+  ✓  Status is 200
+  ✓  Response is an array containing the created user
+  ✓  Each user has a computed age
+
+❏ Update and delete user
+↳ Update user -> 200, name changed
+  PUT http://localhost:3000/users/4 [200 OK, 616B, 4ms]
+  ✓  Status is 200
+  ✓  Name is updated
+
+↳ Update missing user -> 404
+  PUT http://localhost:3000/users/999999 [404 Not Found, 654B, 3ms]
+  ✓  Status is 404
+
+↳ Delete user -> 204
+  DELETE http://localhost:3000/users/4 [204 No Content, 525B, 4ms]
+  ✓  Status is 204
+
+↳ Get deleted user -> 404
+  GET http://localhost:3000/users/4 [404 Not Found, 654B, 3ms]
+  ✓  Status is 404
+
+↳ Delete missing user -> 404
+  DELETE http://localhost:3000/users/999999 [404 Not Found, 654B, 40ms]
+  ✓  Status is 404
+
+┌─────────────────────────┬──────────────────┬─────────────────┐
+│                         │         executed │          failed │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              iterations │                1 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│                requests │               16 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│            test-scripts │               16 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│      prerequest-scripts │                0 │               0 │
+├─────────────────────────┼──────────────────┼─────────────────┤
+│              assertions │               28 │               0 │
+├─────────────────────────┴──────────────────┴─────────────────┤
+│ total run duration: 555ms                                    │
+├──────────────────────────────────────────────────────────────┤
+│ total data received: 1.14kB (approx)                         │
+├──────────────────────────────────────────────────────────────┤
+│ average response time: 8ms [min: 3ms, max: 40ms, s.d.: 11ms] │
+└──────────────────────────────────────────────────────────────┘
